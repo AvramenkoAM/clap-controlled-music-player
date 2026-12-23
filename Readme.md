@@ -1,1 +1,1 @@
-# Clap controll music player
+# Clap controlled music player
