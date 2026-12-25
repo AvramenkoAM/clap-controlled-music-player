@@ -1,31 +1,52 @@
-Прошивка Arduino Uno
-## Призначення
-1) Ардуіно зчитує елекричний сигнал зі звукового сенсора LM393
-2) Коли сигнал із сенсора перевищує поріг і після попереднього плеску минуло 300 мілісекунд ардуіно перемикає стан світлодіода
+# Arduino Uno Firmware
 
-## Підключення пінів
-1) VCC сенсора підключений до виводу 5V ардуіно
-2) GND сенсора підключиний до будь-якого GND ардуіно
-3) Аналоговий вихід A0 сенсора підключений до входу A0 ардуіно
-4) Цифровий вихід D0 сенсора підключений до входу D2 ардуіно
+## Purpose
 
-## Логіка роботи
-### Функція Setup
-1) У setup запущений послідовний звʼязок із компʼютером на швидкості 115200 біт на секунду.
-2) Пін D2 налаштований як вхід для цифрового сигналу сенсораʼ
-3) Вбудований світлодіод ардуіно призначений як вихід для керування світлодіодом
-### Функуція Loop
-1) У змінну AnalogValue збережене значення зчитане з A0 за допомогою analogRead
-2) Перевіряємо чи analogValue більший за threshold і чи після попереднього плеску минуло 300 мілісекунд
-3) Якщо обидві умови виконуються перемикаємо стан світлодіода
-4) Після прийнятого плеску зберігаємо поточний час в LastClapTime
+The firmware reads the analog signal from an LM393 sound sensor module and detects loud sound events, such as hand claps. When the signal exceeds the detection threshold and at least 300 ms have elapsed since the previous trigger, the Arduino toggles its built-in LED and sends a `CLAP` command to the computer via USB serial communication.
 
-## Налаштування
-1) threshold задає поріг аналогового сигналу для виявлення плеску 535
-2) ledState зберігає поточний стан світлодіода
-3) LastClapTime зберігає час останнього прийнятого тексту
+## Pin Configuration
 
-## Завантаження прошивки
-1) Підключаємо ардуіно до компьтера за допомогою USB кабелю
-2) Відкриваємо скетч за допомогою Arduino ADI
-3) Вибераємо свою плату та порт і чекаємо завершення завантаження на ардуіно
+| Sound sensor | Arduino Uno | Function |
+| --- | --- | --- |
+| VCC | 5V | Power supply |
+| GND | GND | Common ground |
+| A0 | A0 | Analog signal input |
+| D0 | D2 | Digital signal input for monitoring |
+
+## Firmware Logic
+
+### `setup()`
+
+1. Initializes serial communication at 115200 baud.
+2. Configures pin D2 as an input for the digital signal from the sensor.
+3. Configures the built-in LED pin (`LED_BUILTIN`) as an output.
+
+### `loop()`
+
+1. Reads the analog signal from A0 using `analogRead()` and stores it in `analogValue`.
+2. Checks whether `analogValue` exceeds `threshold` and at least 300 ms have elapsed since the previous trigger.
+3. If both conditions are met, toggles the LED state and updates the built-in LED.
+4. Stores the current time in `lastClapTime` and sends the `CLAP` command via the serial port.
+5. Reads the digital signal from D2 and transmits both analog and digital values for monitoring.
+
+## Configuration and Variables
+
+| Parameter | Initial value | Description |
+| --- | --- | --- |
+| `threshold` | 535 | Experimentally selected analog detection threshold (ADC range: 0–1023). |
+| `ledState` | `false` | Stores the current LED state. |
+| `lastClapTime` | 0 | Stores the time of the last detected sound event in milliseconds. |
+| Minimum trigger interval | 300 ms | Limits repeated triggers. |
+| Serial baud rate | 115200 | Communication speed between the Arduino and the computer. |
+
+## Upload Instructions
+
+1. Connect the Arduino Uno to the computer using a USB cable.
+2. Open `sound_sensor.ino` in Arduino IDE. If needed, place it in a folder named `sound_sensor`.
+3. Select Arduino Uno and the corresponding serial port.
+4. Click **Upload** and wait for the upload to finish.
+5. Close the Serial Monitor and Serial Plotter before running the Python application.
+
+## Limitations
+
+The current algorithm detects sound levels above a threshold rather than identifying claps specifically. Other loud sounds may also trigger the firmware, and sustained loud sounds can trigger it again after the 300 ms interval.
